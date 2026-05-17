@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexure Studios | Mr Nag's Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- LIBRARY FOR PNG SCREENSHOT -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --nexure-dark-blue: #003366;
+            --nexure-light-blue: #00aaff;
+            --nexure-text: #1e293b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--nexure-text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            z-index: 50000; display: flex; justify-content: center; align-items: center;
+        }
+
+        .login-card {
+            background: var(--white); padding: 2.5rem; border-radius: 16px;
+            width: 400px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* CONTAINER FOR BOTH LOGOS */
+        .logo-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 15px;
+        }
+
+        .brand-img {
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .nexure-login { max-height: 80px; }
+        .mrnags-login { max-height: 60px; }
+
+        .login-form input { width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: 8px; }
+        .btn-login { width: 100%; padding: 12px; background-color: var(--nexure-dark-blue); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .error-msg { color: #ef4444; font-size: 0.85rem; margin-top: 10px; display: none; }
+
+        /* --- DASHBOARD --- */
+        #app-container { display: none; flex: 1; flex-direction: row; height: 100%; }
+
+        .sidebar {
+            width: 260px; 
+            background-color: var(--white); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 1.5rem;
+        }
+
+        /* SIDEBAR LOGO CONTAINER */
+        .sidebar-logo-container {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+        
+        .nexure-sidebar { max-height: 70px; }
+        .mrnags-sidebar { max-height: 50px; }
+
+        .nav-link {
+            display: flex; align-items: center; padding: 12px 16px; color: #64748b;
+            text-decoration: none; border-radius: 8px; margin-bottom: 5px; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .nav-link i { width: 24px; margin-right: 12px; }
+        .nav-link:hover, .nav-link.active { background-color: #f1f5f9; color: var(--nexure-dark-blue); font-weight: 600; }
+
+        /* MAIN CONTENT */
+        .main-content { 
+            flex: 1; 
+            padding: 2rem; 
+            overflow-y: auto; 
+            background-color: #ffffff; 
+            position: relative;
+        }
+        .action-bar { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; }
+
+        .btn-add {
+            background-color: var(--nexure-light-blue); color: white; padding: 10px 20px;
+            border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;
+        }
+        
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards & Tables */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow); border-left: 4px solid var(--nexure-light-blue); }
+        .status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .status-pending { background-color: #fff7ed; color: #c2410c; }
+        .status-paid { background-color: #ecfdf5; color: #047857; }
+
+        .data-table { width: 100%; background: white; border-radius: 12px; border-collapse: collapse; box-shadow: var(--shadow); }
+        .data-table th, .data-table td { padding: 15px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        .data-table th { background-color: #f8fafc; font-weight: 600; color: var(--nexure-dark-blue); }
+
+        /* STORAGE CONTROL */
+        .storage-settings {
+            background: #f0fdf4; padding: 15px; border-radius: 8px;
+            border: 1px solid var(--success); margin-top: auto;
+        }
+        
+        .btn-save-as {
+            width: 100%; padding: 12px; background-color: var(--success); color: white;
+            border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; margin-bottom: 8px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-transform: uppercase;
+        }
+        .btn-save-as:hover { background-color: #059669; }
+
+        .folder-note {
+            font-size: 0.75rem; color: #64748b; text-align: center; line-height: 1.3;
+            background: #fff; padding: 5px; border-radius: 4px;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 999999;
+        }
+        .modal { background: white; padding: 2rem; border-radius: 12px; width: 450px; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.9rem; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .btn-cancel { background: #e2e8f0; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+        .btn-submit { background: var(--nexure-dark-blue); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 20px; right: 20px; background: var(--nexure-dark-blue);
+            color: white; padding: 12px 24px; border-radius: 8px;
+            transform: translateY(100px); transition: transform 0.3s; z-index: 1000000;
+        }
+        .toast.show { transform: translateY(0); }
+
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <!-- BOTH LOGOS HERE -->
+            <div class="logo-stack">
+                <!-- Nexure Studio Logo -->
+                <img src="https://z-cdn-media.chatglm.cn/files/6b175012-c60e-4dc2-9558-5eeba70f30c9.png?auth_key=1879023627-d7a38916c604432e974525d465852123-0-7c21f2f292f05ebcd61d5ec0358690cc" alt="Nexure Studio" class="brand-img nexure-login" onerror="this.src='https://via.placeholder.com/200x80?text=Nexure+Studio';">
+                
+                <!-- Mr. Nag's Logo -->
+                <img src="https://z-cdn-media.chatglm.cn/files/b12f41c6-3bd1-4d6f-bfbe-6019374cf329.jpeg?auth_key=1879023627-c588eea8e3484201891dbe5333eca1f6-0-8b7559c66245ee333190376a84b7b644" alt="Mr Nag's" class="brand-img mrnags-login" onerror="this.src='https://via.placeholder.com/200x60?text=Mr+Nags';">
+            </div>
+
+            <h2 style="margin-bottom: 1rem; color: #1e293b;">Login</h2>
+            <form class="login-form" id="loginForm">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="btn-login">ACCESS DASHBOARD</button>
+                <div class="error-msg" id="loginError">Invalid credentials.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- APP CONTAINER -->
+    <div id="app-container">
+        <nav class="sidebar">
+            <!-- BOTH LOGOS IN SIDEBAR -->
+            <div class="sidebar-logo-container">
+                <img src="https://z-cdn-media.chatglm.cn/files/6b175012-c60e-4dc2-9558-5eeba70f30c9.png?auth_key=1879023627-d7a38916c604432e974525d465852123-0-7c21f2f292f05ebcd61d5ec0358690cc" alt="Nexure Studio" class="brand-img nexure-sidebar" onerror="this.src='https://via.placeholder.com/200x60?text=Nexure';">
+                <img src="https://z-cdn-media.chatglm.cn/files/b12f41c6-3bd1-4d6f-bfbe-6019374cf329.jpeg?auth_key=1879023627-c588eea8e3484201891dbe5333eca1f6-0-8b7559c66245ee333190376a84b7b644" alt="Mr Nag's" class="brand-img mrnags-sidebar" onerror="this.src='https://via.placeholder.com/200x50?text=Mr+Nags';">
+            </div>
+
+            <div>
+                <a class="nav-link active" id="nav-home"><i class="fas fa-home"></i> Home</a>
+                <a class="nav-link" id="nav-pending"><i class="fas fa-paint-brush"></i> Pending Desk</a>
+                <a class="nav-link" id="nav-payments"><i class="fas fa-file-invoice-dollar"></i> Payment Section</a>
+                <a class="nav-link" id="nav-files"><i class="fas fa-folder-open"></i> All Files</a>
+            </div>
+            
+            <!-- SAVE AS PNG BUTTON -->
+            <div class="storage-settings">
+                <label style="font-size: 0.75rem; color: #065f46; font-weight: bold; display:block; margin-bottom:8px;">EXPORT IMAGE</label>
+                <button id="btnSaveAs" class="btn-save-as">
+                    <i class="fas fa-camera"></i> Save as PNG
+                </button>
+                <div class="folder-note">
+                    Downloads a screenshot of the current view.
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content" id="dashboardContent">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 id="pageTitle" style="font-size: 1.5rem; color: var(--nexure-dark-blue);">Dashboard Overview</h1>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="saveIndicator" style="font-size: 0.8rem; color: #64748b;">Auto-Save Active</span>
+                    <div style="width: 40px; height: 40px; background: var(--nexure-light-blue); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">BG</div>
+                </div>
+            </div>
+
+            <!-- HOME -->
+            <div id="home" class="section active">
+                <div class="card-grid">
+                    <div class="card"><h3>Active Projects</h3><p id="home-pending-count">0 Pending</p></div>
+                    <div class="card"><h3>Payments</h3><p id="home-payment-count">0 Records</p></div>
+                    <div class="card"><h3>Total Files</h3><p id="home-total-count">0 Files</p></div>
+                </div>
+            </div>
+
+            <!-- PENDING -->
+            <div id="pending" class="section">
+                <div class="action-bar"><button id="btnAddPending" class="btn-add"><i class="fas fa-pencil-alt"></i> Add New</button></div>
+                <div id="pending-list" class="card-grid"></div>
+            </div>
+
+            <!-- PAYMENTS -->
+            <div id="payments" class="section">
+                <div class="action-bar"><button id="btnAddPayment" class="btn-add"><i class="fas fa-pencil-alt"></i> Add New</button></div>
+                <table class="data-table">
+                    <thead><tr><th>Client</th><th>Project</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody id="payment-list"></tbody>
+                </table>
+            </div>
+
+            <!-- FILES -->
+            <div id="files" class="section">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Type</th><th>Client</th><th>Details</th></tr></thead>
+                    <tbody id="all-files-list"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <h2 id="modalTitle" style="margin-bottom: 1.5rem; color: var(--nexure-dark-blue);">Add New Record</h2>
+            <form id="modalForm">
+                <input type="hidden" id="modalType">
+                <div class="form-group"><label>Client Name</label><input type="text" id="inputClient" required></div>
+                <div class="form-group" id="groupProject"><label>Project / Description</label><input type="text" id="inputProject" required></div>
+                <div class="form-group" id="groupAmount" style="display:none;"><label>Amount ($)</label><input type="number" id="inputAmount"></div>
+                <div class="form-group" id="groupStatus"><label>Status</label><select id="inputStatus"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select></div>
+                <div class="form-group" id="groupPayStatus" style="display:none;"><label>Payment Status</label><select id="inputPayStatus"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div>
+                <div class="modal-actions"><button type="button" class="btn-cancel" id="btnCancelModal">Cancel</button><button type="submit" class="btn-submit">Save Record</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Operation Successful</div>
+
+    <!-- SCRIPT -->
+    <script>
+        // --- DATA VARIABLES ---
+        let db = { pending: [], payments: [] };
+
+        // --- LOAD DATA ---
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('nexureData');
+                if (saved) db = JSON.parse(saved);
+            } catch (e) { console.error("Load error", e); }
+            renderAll();
+        }
+
+        // --- SAVE DATA (Auto) ---
+        function saveData() {
+            try {
+                localStorage.setItem('nexureData', JSON.stringify(db));
+                showToast("Auto-Saved");
+            } catch (e) { console.error("Save error", e); }
+            renderAll();
+        }
+
+        // --- SAVE AS PNG LOGIC ---
+        document.getElementById('btnSaveAs').addEventListener('click', function() {
+            const element = document.querySelector('.main-content');
+            html2canvas(element, {
+                backgroundColor: "#ffffff",
+                scale: 2 
+            }).then(canvas => {
+                const image = canvas.toDataURL("image/png");
+                const a = document.createElement('a');
+                a.href = image;
+                a.download = "Mr_Nags_Dashboard.png"; 
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast("Saved as PNG Image!");
+            });
+        });
+
+        // --- AUTHENTICATION ---
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if (u === 'Bhupathi IIT' && p === 'Bhupathi IIT') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app-container').style.display = 'flex';
+                loadData();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+
+        // --- NAVIGATION ---
+        const navMap = { 'nav-home': 'home', 'nav-pending': 'pending', 'nav-payments': 'payments', 'nav-files': 'files' };
+        Object.keys(navMap).forEach(function(id) {
+            document.getElementById(id).addEventListener('click', function() {
+                document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+                document.getElementById(navMap[id]).classList.add('active');
+                document.getElementById('pageTitle').innerText = {
+                    'home': 'Dashboard Overview', 'pending': 'Pending Desk', 
+                    'payments': 'Payment Section', 'files': 'All Files'
+                }[navMap[id]];
+            });
+        });
+
+        // --- MODAL LOGIC ---
+        const modal = document.getElementById('addModal');
+        
+        function openModal(type) {
+            modal.style.display = 'flex';
+            document.getElementById('modalType').value = type;
+            const isPend = type === 'pending';
+            document.getElementById('modalTitle').innerText = isPend ? 'Add New Pending Design' : 'Add New Payment';
+            document.getElementById('groupProject').style.display = 'block';
+            document.getElementById('groupAmount').style.display = isPend ? 'none' : 'block';
+            document.getElementById('groupStatus').style.display = isPend ? 'block' : 'none';
+            document.getElementById('groupPayStatus').style.display = isPend ? 'none' : 'block';
+        }
+
+        document.getElementById('btnAddPending').addEventListener('click', function() { openModal('pending'); });
+        document.getElementById('btnAddPayment').addEventListener('click', function() { openModal('payment'); });
+
+        document.getElementById('btnCancelModal').addEventListener('click', function() { 
+            modal.style.display = 'none'; 
+            document.getElementById('modalForm').reset(); 
+        });
+
+        document.getElementById('modalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('modalType').value;
+            const client = document.getElementById('inputClient').value;
+            const project = document.getElementById('inputProject').value;
+            const date = new Date().toISOString().split('T')[0];
+
+            if (type === 'pending') {
+                db.pending.push({ id: Date.now(), client, project, status: document.getElementById('inputStatus').value, date });
+            } else {
+                db.payments.push({ id: Date.now(), client, project, amount: document.getElementById('inputAmount').value, status: document.getElementById('inputPayStatus').value, date });
+            }
+
+            saveData();
+            modal.style.display = 'none';
+            document.getElementById('modalForm').reset();
+        });
+
+        // --- RENDERING ---
+        function renderAll() {
+            document.getElementById('pending-list').innerHTML = db.pending.map(p => `
+                <div class="card"><h3>${p.client}</h3><p><strong>${p.project}</strong></p><p><span class="status-badge status-pending">${p.status}</span></p></div>
+            `).join('');
+            
+            document.getElementById('payment-list').innerHTML = db.payments.map(p => `
+                <tr><td>${p.client}</td><td>${p.project}</td><td>$${p.amount}</td><td><span class="status-badge ${p.status==='Paid'?'status-paid':'status-pending'}">${p.status}</span></td></tr>
+            `).join('');
+
+            let allHtml = '';
+            db.pending.forEach(p => allHtml += `<tr><td>${p.id}</td><td>Design</td><td>${p.client}</td><td>${p.project}</td></tr>`);
+            db.payments.forEach(p => allHtml += `<tr><td>${p.id}</td><td>Payment</td><td>${p.client}</td><td>$${p.amount}</td></tr>`);
+            document.getElementById('all-files-list').innerHTML = allHtml;
+
+            document.getElementById('home-pending-count').innerText = db.pending.length;
+            document.getElementById('home-payment-count').innerText = db.payments.length;
+            document.getElementById('home-total-count').innerText = db.pending.length + db.payments.length;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
